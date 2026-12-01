@@ -47,7 +47,9 @@ npm test           # vitest unit and interaction tests (jsdom)
 | `src/styles.css` | Design tokens and all styles (see `DESIGN.md`) |
 | `src/App.test.tsx` | Vitest tests for rendering and counting |
 | `public/favicon.svg`, `public/og.png` | Favicon, and the share image (a real 1024×1024 capture of the first version of the page) |
-| `public/cards/2.png` → `dist/cards/2.png` | A real 1024×1024 capture of the current built page, served at `/cards/2.png` |
+| `public/cards/2.png` → `dist/cards/2.png` | A real 1024×1024 capture of the second version of the page, served at `/cards/2.png` (kept unchanged) |
+| `public/cards/3.png` → `dist/cards/3.png` | The 1024×1024 preview card for this version, served at `/cards/3.png`: a header, a real screenshot of the built page and two captions |
+| `scripts/make-card.mjs` | Makes `public/cards/3.png` from the built page (optional, needs Playwright) |
 | `artifacts/card.png` | The first job's deliverable: a 1024×1024 capture of the first version (kept unchanged) |
 | `tests/browser-check.mjs` | Headless Chromium checks against `dist/` (optional, needs Playwright) |
 | `dist/` | Committed production export |
@@ -64,9 +66,21 @@ PLAYWRIGHT_MODULE="$HOME/.pw/node_modules/playwright/index.mjs" node tests/brows
 The script serves `dist/` under `/preview/` and checks console and resource errors, horizontal
 overflow, first-screen placement and target size at 320, 390, 768 and 1440 wide. It counts mouse
 clicks, then checks the keyboard path (Tab, visible focus ring, Enter and Space), reduced motion and
-forced colors. It also checks the paragraph text. With `--card` it saves `public/cards/2.png`, a 1024×1024
-viewport capture of the built page (`--card=path` picks another file). Run `npm run build` afterwards
-so the capture is copied into `dist/cards/2.png`.
+forced colors. It also checks the paragraph and button text. With `--card=path` it also saves a plain
+1024×1024 viewport capture of the built page to that path.
+
+To make the preview card again, build, run the card script, then build again so the card is copied
+into `dist/cards/3.png`:
+
+```sh
+npm run build
+PLAYWRIGHT_MODULE="$HOME/.pw/node_modules/playwright/index.mjs" node scripts/make-card.mjs
+npm run build
+```
+
+The script captures `dist/` in headless Chromium, lays out the frame around that capture and checks
+the result pixel by pixel (size, outline, lines, and that the capture is embedded unchanged) before
+saving it.
 
 If Playwright is already installed elsewhere (for example a global `@playwright/mcp`), point
 `PLAYWRIGHT_MODULE` at its `playwright/index.mjs` and `PLAYWRIGHT_BROWSERS_PATH` at its browser cache.
@@ -81,7 +95,8 @@ limitations are in [`VALIDATION.md`](VALIDATION.md).
 | `npm run typecheck` | exit 0 |
 | `npm test` | 1 file, 3 tests passed |
 | `npm run build` | exit 0. `dist/index.html` 1.08 kB, CSS 2.06 kB, JS 144.17 kB (46.33 kB gzip) |
-| `node tests/browser-check.mjs --card` | 37/37 checks passed, `public/cards/2.png` saved (1024×1024) |
+| `node tests/browser-check.mjs` | 41/41 checks passed |
+| `node scripts/make-card.mjs` | `public/cards/3.png` saved (1024×1024), pixel checks passed |
 | `node .imd/reads/skills/design-critic/scripts/taste.mjs --out test/scratch/taste` | 16/16 checks passed |
 
 Limitations: these checks ran in headless Chromium only. Firefox, Safari, physical devices, native

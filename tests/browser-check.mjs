@@ -5,9 +5,9 @@ import { pathToFileURL } from "node:url";
 
 // Browser checks for the built export. Playwright is not a project dependency; install it
 // outside the repository and point PLAYWRIGHT_MODULE at its index.mjs (see README).
-// Usage: node tests/browser-check.mjs [--card[=path]]
-//   --card saves a 1024x1024 viewport capture of the built page, by default to public/cards/2.png
-//   (copied into dist/cards/2.png by the next `npm run build`).
+// Usage: node tests/browser-check.mjs [--card=path]
+//   --card=path saves a 1024x1024 viewport capture of the built page. The path is required so a run
+//   cannot overwrite an earlier card by accident. The framed card no. 3 comes from scripts/make-card.mjs.
 const { chromium } = await import(
   process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : "playwright"
 );
@@ -46,14 +46,16 @@ for (const width of [320, 390, 768, 1440]) {
     const h = document.querySelector("h1").getBoundingClientRect();
     const s = document.querySelector('[role="status"]').getBoundingClientRect();
     const text = document.querySelector(".page-text").textContent;
-    return { text, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, btnBottom: b.bottom, btnH: b.height, btnW: b.width, h1Top: h.top, statusBottom: s.bottom, vh: innerHeight, title: document.title };
+    const label = document.querySelector("button").textContent;
+    return { text, label, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, btnBottom: b.bottom, btnH: b.height, btnW: b.width, h1Top: h.top, statusBottom: s.bottom, vh: innerHeight, title: document.title };
   });
   ok(`${width}: paragraph reads "This page has been changed once."`, m.text === "This page has been changed once.", JSON.stringify(m.text));
+  ok(`${width}: button reads "count again"`, m.label === "count again", JSON.stringify(m.label));
   ok(`${width}: no horizontal overflow`, m.sw <= m.cw, `scrollWidth=${m.sw} clientWidth=${m.cw}`);
   ok(`${width}: title, text, button and count on first screen`, m.h1Top >= 0 && m.statusBottom <= m.vh && m.btnBottom <= m.vh, `h1Top=${m.h1Top.toFixed(0)} statusBottom=${m.statusBottom.toFixed(0)} vh=${m.vh}`);
   ok(`${width}: button target >= 44px tall`, m.btnH >= 44, `${m.btnW.toFixed(0)}x${m.btnH.toFixed(0)}`);
   await page.screenshot({ path: join(shots, `initial-${width}.png`) });
-  const btn = page.getByRole("button", { name: "Count a click" });
+  const btn = page.getByRole("button", { name: "count again", exact: true });
   const status = page.getByRole("status");
   ok(`${width}: starts at 0 clicks`, (await status.textContent()) === "0 clicks");
   await btn.click();
@@ -87,9 +89,9 @@ for (const width of [320, 390, 768, 1440]) {
   await page.close();
 }
 
-const cardArg = process.argv.find((a) => a === "--card" || a.startsWith("--card="));
+const cardArg = process.argv.find((a) => a.startsWith("--card="));
 if (cardArg) {
-  const out = cardArg.includes("=") ? cardArg.slice("--card=".length) : "public/cards/2.png";
+  const out = cardArg.slice("--card=".length);
   const page = await browser.newPage({ viewport: { width: 1024, height: 1024 }, deviceScaleFactor: 1 });
   await page.goto(base, { waitUntil: "networkidle" });
   await mkdir(dirname(join(root, out)), { recursive: true });

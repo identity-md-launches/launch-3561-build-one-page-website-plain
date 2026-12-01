@@ -22,7 +22,7 @@ describe("App", () => {
 
   it("counts every click on the button", () => {
     render(<App />);
-    const button = screen.getByRole("button", { name: "Count a click" });
+    const button = screen.getByRole("button", { name: "count again" });
     fireEvent.click(button);
     expect(screen.getByRole("status").textContent).toBe("1 click");
     fireEvent.click(button);

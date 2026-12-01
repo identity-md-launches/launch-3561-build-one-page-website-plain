@@ -54,7 +54,8 @@ There is no dark theme and no status colours, because nothing on the page needs 
   `--measure` cap of 34rem (about 60 to 65 characters at 18px). The button label is `nowrap`.
 - The changing count uses `font-variant-numeric: tabular-nums`, so the text beside it does not shift.
 - Font smoothing is set once on `:root`.
-- Copy is sentence case. The title is lowercase `hello` exactly as the brief requested.
+- Copy is sentence case. Two strings are lowercase exactly as the briefs requested them: the title
+  `hello` and the button label `count again`.
 
 ## Layout
 
@@ -68,8 +69,8 @@ There is no dark theme and no status colours, because nothing on the page needs 
   next to the button and lets it drop below the button if space runs out.
 - Responsive behaviour: there are no breakpoints. The column narrows with the viewport and the text
   rewraps. Measured at 320, 390, 768 and 1440 wide: there is no horizontal scroll, and the whole
-  page, including the button and the count, sits on the first screen. The 1024×1024 capture at
-  `public/cards/2.png` (served at `/cards/2.png`) shows the same layout.
+  page, including the button and the count, sits on the first screen. The capture in
+  `public/cards/3.png` (served at `/cards/3.png`) shows the same layout at 506 CSS pixels wide.
 
 ## Elevation & Depth
 
@@ -84,7 +85,8 @@ One radius: `--radius-control` 0.5rem (8px), used on `.button`. Nothing else has
 
 ### Primary button: `.button` (`src/styles.css:82-118`, used in `src/App.tsx:15`)
 
-- A native `<button type="button">` with a verb-first label ("Count a click").
+- A native `<button type="button">` with a verb-first label ("count again"). It is
+  lowercase exactly as the brief requested, like the title.
 - At least 44px tall (`min-height: 2.75rem`), with padding `--space-2` / `--space-6`.
 - States: hover darkens to `--color-accent-solid-hover` inside `@media (hover: hover)`. The
   `:focus-visible` state draws a 2px solid `--color-focus` outline offset 2px. `:active` scales to
@@ -103,8 +105,16 @@ One radius: `--radius-control` 0.5rem (8px), used on `.button`. Nothing else has
 
 - `public/favicon.svg`: accent square favicon. `public/og.png`: the `og:image` share card, a real
   1024×1024 capture of the first version of the page (it still shows the first paragraph text).
-- `public/cards/2.png`: a real 1024×1024 viewport capture of the current built page (device scale 1),
-  copied to `dist/cards/2.png` and served at `/cards/2.png`. It is not shown on the page.
+- `public/cards/2.png`: a real 1024×1024 viewport capture of the second version of the page, copied to
+  `dist/cards/2.png` and served at `/cards/2.png`. It is not shown on the page.
+- `public/cards/3.png`: the preview card for this version, made by `scripts/make-card.mjs`, copied to
+  `dist/cards/3.png` and served at `/cards/3.png`. It is not shown on the page. The card has its own
+  look, set by the brief and not part of the page's tokens: 1024×1024, white, 6px black outline, all
+  text monospace (DejaVu Sans Mono). From the top, inside the outline: a 96px header with 32px text
+  ("plain-page-test" bold at the left, "no. 3" in the exact centre), a 6px line, a 1012×714 real
+  screenshot of the built page edge to edge (captured at 506×357 CSS pixels, device scale 2), a 6px
+  line, and a 190px caption band. Each caption is 26px text in a `#FFF27A` box with a 4px black
+  outline and a 16px radius, under a 20px `#6b6b6b` label.
 
 ## Do's and Don'ts
 

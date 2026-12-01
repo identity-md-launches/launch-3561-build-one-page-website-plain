@@ -13,7 +13,7 @@ export default function App() {
       <p className="page-text">This page has been changed once.</p>
       <div className="counter">
         <button type="button" className="button" onClick={() => setCount((n) => n + 1)}>
-          Count a click
+          count again
         </button>
         <p className="counter-value" role="status" aria-live="polite">
           {formatClicks(count)}

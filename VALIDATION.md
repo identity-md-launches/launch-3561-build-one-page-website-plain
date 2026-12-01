@@ -4,48 +4,42 @@ This is the worker's own report. It is not an independent certification.
 
 ## 1. Scope and assumptions
 
-- This revision's request: change the paragraph to say "this page has been changed once", keep
-  everything else as it is, and save a real 1024×1024 capture of the finished page at `cards/2.png`
-  inside the published site.
-- Change made: `src/App.tsx:13` now reads `This page has been changed once.` It starts with a capital
-  letter because the page uses sentence case. Nothing else on the page changed. The title, button,
-  count, styles, tokens, metadata and favicon are as they were. The unit test (`src/App.test.tsx`)
-  and the browser check (`tests/browser-check.mjs`) now assert the new text. `--card` in the browser
-  check now writes `public/cards/2.png` by default.
-- `cards/2.png`: saved as `public/cards/2.png`, so Vite copies it to `dist/cards/2.png` (served at
-  `/cards/2.png`, relative to the site root). It is a Playwright viewport screenshot of the built
-  `dist/` served under `/preview/`, at 1024×1024 with device scale 1. `file` reports `PNG image data,
-  1024 x 1024, 8-bit/color RGB`. I viewed it: title `hello`, "This page has been changed once.", the
-  "Count a click" button and `0 clicks` are visible. `cmp` confirms `dist/cards/2.png` is
-  byte-identical to `public/cards/2.png`.
-- Kept as is: `public/og.png` (the `og:image`) and `artifacts/card.png` are earlier captures and still
-  show the first paragraph text. They were left unchanged because the brief said to keep everything
-  else as it is. To refresh the share image, point `og:image` at `./cards/2.png` or copy the new
-  capture over `public/og.png`.
+- This revision's request: change the button label to "count again", keep everything else as it is,
+  keep `cards/2.png`, and add a framed 1024×1024 preview card at `cards/3.png` inside the published
+  site.
+- Label: `src/App.tsx:16` now reads `count again`, in lowercase exactly as the brief writes it. The
+  title, paragraph, count, styles, tokens, metadata, favicon and share image are unchanged.
+- Card: `public/cards/3.png`, copied by Vite to `dist/cards/3.png` (served at `/cards/3.png`). It is
+  made by `scripts/make-card.mjs`. The middle is a real Chromium screenshot of the built `dist/`,
+  taken at 506×357 CSS pixels and device scale 2, so it is 1012×714 pixels and fills the width
+  between the outlines without resampling. The frame, header and captions are laid out in HTML and
+  captured at 1024×1024.
+- Choices the brief leaves open: the 96px header is measured inside the outline with its 6px line
+  below it, the captions sit side by side, and the small labels are `#6b6b6b`.
+- Kept as is: `cards/2.png`, `og.png` (the `og:image`) and `artifacts/card.png`. The share image
+  still shows the first version of the page.
 
 ## 2. Coverage (Better Interface, six domains)
 
-The change only touches copy, so the review rechecked every domain against the new text and found
-nothing new.
-
 | Domain | Status | Evidence |
 | --- | --- | --- |
-| Accessibility | Checked (rendered) | Native `<button>`, one `<main>`, one `<h1>`, `lang="en"`. Tab focuses the button with `solid 2px rgb(45, 85, 200)`. Enter and Space each count. Polite `role="status"` region is present from the first render. 44px target at every width. Reduced motion gives a `0s` transition and no scale on press. Forced colors paints the button border. |
-| Layout | Checked (rendered) | No horizontal scroll at 320, 390, 768 or 1440. Title, text, button and count are all on the first screen (390: h1 top 335px, count bottom 499px of 844). The shorter paragraph is one line at every measured width. |
-| Writing | Checked (source) | The new sentence is plain and in sentence case. The button label is verb-first. Count strings are full and pluralised. |
-| Typography | Checked | Three sizes (48, 18, 16px). The paragraph keeps `--text-body`, `text-wrap: pretty` and the 34rem measure. |
-| Colors | Checked | Tokens unchanged. Paragraph `#4f5560` on `#fcfcfd` is 7.31:1, computed from the token values. The probe's rendered contrast check passed. |
-| UI | Checked | Unchanged: named transitions, press scale, hover only under `(hover: hover)`, flat surfaces. |
+| Accessibility | Checked (rendered) | Native `<button>` whose accessible name is its label, "count again". One `<main>`, one `<h1>`, `lang="en"`. Tab focuses the button with `solid 2px rgb(45, 85, 200)`. Enter and Space each count. `role="status"` is present from the first render. Reduced motion and forced colors checked at 390. |
+| Layout | Checked (rendered) | No horizontal scroll at 320, 390, 768 or 1440. Title, text, button and count are on the first screen (390: h1 top 335px, count bottom 499px of 844). The button is 156×44px at every width. |
+| Writing | Checked (rendered) | The label is verb-first and requested by the brief. See limitation 1. |
+| Typography | Checked (rendered) | Three sizes (48, 18, 16px), one family, unchanged. The label stays on one line. |
+| Colors | Checked | Tokens unchanged. The probe's rendered contrast check passed. Card label `#6b6b6b` on white is 5.33:1, computed from the values. |
+| UI | Checked (source and rendered) | Unchanged: named transitions, press scale, hover only under `(hover: hover)`, flat surfaces. |
 
-Not performed: a real screen-reader session, native 200% browser zoom, Firefox, Safari, physical
-devices and an RTL mirror (the page is not localised).
+Not performed: a real screen-reader session, native 200% browser zoom, WebKit/Safari (Playwright's
+WebKit could not start here for missing system libraries), Firefox, physical devices and an RTL
+mirror (the page is not localised).
 
 ## 3. Findings and fixes
 
 | # | Severity | Location | Evidence | Change | Recheck |
 | --- | --- | --- | --- | --- | --- |
-| 1 | Low (test) | `src/App.test.tsx:18` | The test searched for the old placeholder text. | It now asserts the exact new sentence. | `npm test`: 3/3 pass |
-| 2 | Low (tooling) | `tests/browser-check.mjs:90-99` | `--card` wrote the first job's `artifacts/card.png`. | It now writes `public/cards/2.png` by default, or the path given with `--card=path`. | The card was saved and copied to `dist/cards/2.png` |
+| 1 | Low (test) | `src/App.test.tsx:25`, `tests/browser-check.mjs:58` | The checks looked the button up by its old label. | They now use `count again`, and the browser check asserts the exact text at each width. | 3/3 and 41/41 pass |
+| 2 | Low (tooling) | `tests/browser-check.mjs:92` | `--card` without a path would overwrite `public/cards/2.png`, which must be kept. | `--card` now needs a path. | `cards/2.png` unchanged (section 4) |
 
 There were no product findings. The design-critic probe reported no failures.
 
@@ -55,16 +49,23 @@ There were no product findings. The design-critic probe reported no failures.
 | --- | --- |
 | `npm ci` | exit 0 |
 | `npm run typecheck` | exit 0 |
-| `npm test` | Vitest: 1 file, 3 tests passed (plural formatting, initial render with the new paragraph, click counting) |
-| `npm run build` | exit 0. `dist/index.html` 1.08 kB, `assets/index-*.css` 2.06 kB, `assets/index-D4RskZ7N.js` 144.17 kB (46.33 kB gzip) |
-| `node tests/browser-check.mjs --card` (Playwright from a global `@playwright/mcp` install, Chromium headless shell) | 37/37 passed. No console, page or resource errors and no horizontal overflow at 320, 390, 768 and 1440. The paragraph reads exactly "This page has been changed once." at each width. First-screen placement and 44px target at each width. 0 → 1 click → 5 clicks with the mouse at each width. Tab focus ring, Enter and Space (count 2), reduced motion and forced colors at 390. Then `public/cards/2.png` was saved. |
-| `npm run build` (again, so the card is in the export) | exit 0. `dist/cards/2.png` present, same bytes as the source. The page bundle hash did not change. |
-| `node .imd/reads/skills/design-critic/scripts/taste.mjs --out test/scratch/taste` | exit 0, 16/16 passed (render, layout, targets, contrast, casing, tracking, eyebrows, type-sizes, type-faces, glyphs, slogans, repetition, copy-budget, chrome, motion, share). I confirmed the first screen at 390 on `shots/390.png`: title, paragraph, button and count are all visible. |
+| `npm test` | Vitest: 1 file, 3 tests passed |
+| `npm run build` | exit 0. `dist/index.html` 1.08 kB, CSS 2.06 kB, `assets/index-BOwuy8yz.js` 144.17 kB (46.33 kB gzip). CSS bundle unchanged from the previous version. |
+| `node tests/browser-check.mjs` (Playwright, Chromium headless shell) | 41/41 passed at 320, 390, 768 and 1440: no console, page or resource errors, no overflow, exact paragraph and label text, first-screen placement, 44px target, 0 → 1 → 5 clicks; keyboard, reduced motion and forced colors at 390 |
+| `node scripts/make-card.mjs` | `public/cards/3.png` saved. Its pixel checks passed: 1024×1024, unbroken 6px outline and both 6px lines, white inside them, `#FFF27A` present, 0 pixels differ between the page capture and the card |
+| `npm run build` (again, so the card is in the export) | exit 0. `cmp` confirms `dist/cards/3.png` equals `public/cards/3.png` |
+| `file dist/cards/3.png` | PNG image data, 1024 x 1024, 8-bit/color RGB |
+| `sha256sum public/cards/2.png dist/cards/2.png` | both `ddd308cf7760e1548b1f28294b163d0f18883dc4f3e2a89e567eea979a18439c`, the same as before this revision |
+| `node .imd/reads/skills/design-critic/scripts/taste.mjs --out test/scratch/taste` | exit 0, 16/16 passed |
 
-The probe and check screenshots were written to the scratch area, which is not submitted.
+I viewed `dist/cards/3.png` and the probe's 390 screenshot: the title, paragraph, "count again" button
+and "0 clicks" are visible in both. The screenshots are in the scratch area, which is not submitted.
 
 ## 5. Completion
 
-Complete for the stated scope. Remaining limitations: only headless Chromium was used. Fonts are
-`system-ui`, so other platforms render a different face. The share image `og.png` still shows the
-first version's text (see section 1). The unperformed checks are listed in section 2.
+Complete for the stated scope. Limitations:
+
+1. The lowercase label sits beside a sentence-case paragraph. The brief's wording wins over the
+   sentence-case rule.
+2. Only headless Chromium was used. Fonts are `system-ui`, so other platforms render another face.
+3. The share image `og.png` still shows the first version of the page.
