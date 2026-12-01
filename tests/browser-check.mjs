@@ -47,8 +47,9 @@ for (const width of [320, 390, 768, 1440]) {
     const s = document.querySelector('[role="status"]').getBoundingClientRect();
     const text = document.querySelector(".page-text").textContent;
     const label = document.querySelector("button").textContent;
-    return { text, label, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, btnBottom: b.bottom, btnH: b.height, btnW: b.width, h1Top: h.top, statusBottom: s.bottom, vh: innerHeight, title: document.title };
+    return { h1: document.querySelector("h1").textContent, text, label, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, btnBottom: b.bottom, btnH: b.height, btnW: b.width, h1Top: h.top, statusBottom: s.bottom, vh: innerHeight, title: document.title };
   });
+  ok(`${width}: title reads "hello again" (h1 and document title)`, m.h1 === "hello again" && m.title === "hello again", JSON.stringify([m.h1, m.title]));
   ok(`${width}: paragraph reads "This page has been changed once."`, m.text === "This page has been changed once.", JSON.stringify(m.text));
   ok(`${width}: button reads "count again"`, m.label === "count again", JSON.stringify(m.label));
   ok(`${width}: no horizontal overflow`, m.sw <= m.cw, `scrollWidth=${m.sw} clientWidth=${m.cw}`);

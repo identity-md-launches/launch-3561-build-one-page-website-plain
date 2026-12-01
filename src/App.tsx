@@ -9,7 +9,7 @@ export default function App() {
 
   return (
     <main className="page">
-      <h1 className="page-title">hello</h1>
+      <h1 className="page-title">hello again</h1>
       <p className="page-text">This page has been changed once.</p>
       <div className="counter">
         <button type="button" className="button" onClick={() => setCount((n) => n + 1)}>

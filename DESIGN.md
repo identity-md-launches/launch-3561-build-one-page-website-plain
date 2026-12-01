@@ -1,11 +1,11 @@
-# DESIGN.md: hello
+# DESIGN.md: hello again
 
 Facts below are taken from the final source (`src/styles.css`, `src/App.tsx`, `index.html`,
 `public/`) and confirmed against the built export in headless Chromium (see `VALIDATION.md`).
 
 ## Overview
 
-A plain, single-screen page: a lowercase `hello` title, one short paragraph ("This page has been
+A plain, single-screen page: a lowercase `hello again` title, one short paragraph ("This page has been
 changed once.") and a button that counts clicks, with the running count beside it. The brief asked for a plain page, so
 the system is deliberately small. It has one neutral background, dark text, one filled accent
 action, no imagery, no cards and no decoration. Hierarchy comes from size and weight alone. The
@@ -55,7 +55,9 @@ There is no dark theme and no status colours, because nothing on the page needs 
 - The changing count uses `font-variant-numeric: tabular-nums`, so the text beside it does not shift.
 - Font smoothing is set once on `:root`.
 - Copy is sentence case. Two strings are lowercase exactly as the briefs requested them: the title
-  `hello` and the button label `count again`.
+  `hello again` (also the document `<title>` and `og:title`) and the button label `count again`.
+- At 320 wide the 48px title wraps to two balanced lines ("hello" / "again"); at 390, 768 and
+  1440 wide (the widths measured) it sits on one line. Nothing else changes.
 
 ## Layout
 
@@ -70,7 +72,7 @@ There is no dark theme and no status colours, because nothing on the page needs 
 - Responsive behaviour: there are no breakpoints. The column narrows with the viewport and the text
   rewraps. Measured at 320, 390, 768 and 1440 wide: there is no horizontal scroll, and the whole
   page, including the button and the count, sits on the first screen. The capture in
-  `public/cards/3.png` (served at `/cards/3.png`) shows the same layout at 506 CSS pixels wide.
+  `public/cards/4.png` (served at `/cards/4.png`) shows the same layout at 506 CSS pixels wide.
 
 ## Elevation & Depth
 
@@ -107,14 +109,21 @@ One radius: `--radius-control` 0.5rem (8px), used on `.button`. Nothing else has
   1024×1024 capture of the first version of the page (it still shows the first paragraph text).
 - `public/cards/2.png`: a real 1024×1024 viewport capture of the second version of the page, copied to
   `dist/cards/2.png` and served at `/cards/2.png`. It is not shown on the page.
-- `public/cards/3.png`: the preview card for this version, made by `scripts/make-card.mjs`, copied to
-  `dist/cards/3.png` and served at `/cards/3.png`. It is not shown on the page. The card has its own
+- `public/cards/3.png`: the preview card for the third version ("no. 3"), copied to `dist/cards/3.png`
+  and served at `/cards/3.png`. It is kept byte for byte as delivered and still shows the title `hello`.
+- `public/cards/4.png`: the preview card for this version, made by `scripts/make-card.mjs`, copied to
+  `dist/cards/4.png` and served at `/cards/4.png`. It is not shown on the page. The card has its own
   look, set by the brief and not part of the page's tokens: 1024×1024, white, 6px black outline, all
-  text monospace (DejaVu Sans Mono). From the top, inside the outline: a 96px header with 32px text
-  ("plain-page-test" bold at the left, "no. 3" in the exact centre), a 6px line, a 1012×714 real
-  screenshot of the built page edge to edge (captured at 506×357 CSS pixels, device scale 2), a 6px
-  line, and a 190px caption band. Each caption is 26px text in a `#FFF27A` box with a 4px black
-  outline and a 16px radius, under a 20px `#6b6b6b` label.
+  text monospace (DejaVu Sans Mono). From the top, inside the outline:
+  - a 96px header with 32px text, "plain-page-test" bold at the left and "no. 4" at the right
+    (32px side padding), then a 6px black line;
+  - a 1012×558 real screenshot of the built page, edge to edge (captured at 506×279 CSS pixels,
+    device scale 2, embedded without resampling). It takes 558 of the card's 1024 rows, more than half;
+  - a 352px caption band: five 56px-tall boxes, 10px apart, 24px from the outline at each side, each
+    with a `#FFF27A` fill, a 2px black outline and square corners, holding one line of 20px text with
+    14px padding. A caption that does not fit is cut at the widest prefix that fits and ends with
+    three full stops `...` (measured in the browser, not CSS `text-overflow`). All five brief captions
+    are cut at this size.
 
 ## Do's and Don'ts
 

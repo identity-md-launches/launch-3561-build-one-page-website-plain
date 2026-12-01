@@ -15,7 +15,7 @@ describe("formatClicks", () => {
 describe("App", () => {
   it("shows the title, the paragraph and a zero count", () => {
     render(<App />);
-    expect(screen.getByRole("heading", { level: 1, name: "hello" })).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 1, name: "hello again" })).toBeTruthy();
     expect(screen.getByText("This page has been changed once.")).toBeTruthy();
     expect(screen.getByRole("status").textContent).toBe("0 clicks");
   });
