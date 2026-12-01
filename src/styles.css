@@ -1,0 +1,125 @@
+/* Tokens: one neutral set, one accent. Components reference only these names. */
+:root {
+  --color-bg: #fcfcfd;
+  --color-text: #1b1d22;
+  --color-text-secondary: #4f5560;
+  --color-accent-solid: #2d55c8;
+  --color-accent-solid-hover: #2449ad;
+  --color-on-accent: #ffffff;
+  --color-focus: #2d55c8;
+
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --text-title: 3rem;     /* 48px, h1 */
+  --text-body: 1.125rem;  /* 18px, paragraph */
+  --text-ui: 1rem;        /* 16px, button and count */
+
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+
+  --radius-control: 0.5rem;
+  --measure: 34rem;
+
+  color-scheme: light;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-sans);
+  font-size: var(--text-ui);
+  line-height: 1.5;
+}
+
+.page {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: var(--space-6);
+  min-height: 100vh;
+  min-height: 100svh;
+  max-width: calc(var(--measure) + 2 * var(--space-6));
+  margin-inline: auto;
+  padding: var(--space-8) var(--space-6);
+}
+
+.page-title {
+  margin: 0;
+  font-size: var(--text-title);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+.page-text {
+  margin: 0;
+  max-width: var(--measure);
+  color: var(--color-text-secondary);
+  font-size: var(--text-body);
+  line-height: 1.6;
+  text-wrap: pretty;
+}
+
+.counter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+
+.button {
+  min-height: 2.75rem; /* 44px touch target */
+  padding: var(--space-2) var(--space-6);
+  /* Transparent, not none: forced-colors mode paints it, so the button keeps its edge. */
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  background: var(--color-accent-solid);
+  color: var(--color-on-accent);
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+@media (hover: hover) {
+  .button:hover {
+    background: var(--color-accent-solid-hover);
+  }
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .button {
+    transition-property: transform, background-color;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+  }
+
+  .button:active {
+    transform: scale(0.96);
+  }
+}
+
+.counter-value {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-ui);
+  font-variant-numeric: tabular-nums;
+}
