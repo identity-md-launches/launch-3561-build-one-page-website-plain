@@ -5,8 +5,8 @@ Facts below are taken from the final source (`src/styles.css`, `src/App.tsx`, `i
 
 ## Overview
 
-A plain, single-screen page: a lowercase `hello` title, one short placeholder paragraph and a
-button that counts clicks, with the running count beside it. The brief asked for a plain page, so
+A plain, single-screen page: a lowercase `hello` title, one short paragraph ("This page has been
+changed once.") and a button that counts clicks, with the running count beside it. The brief asked for a plain page, so
 the system is deliberately small. It has one neutral background, dark text, one filled accent
 action, no imagery, no cards and no decoration. Hierarchy comes from size and weight alone. The
 content sits in a single left-aligned column, centred in the viewport on every width.
@@ -68,8 +68,8 @@ There is no dark theme and no status colours, because nothing on the page needs 
   next to the button and lets it drop below the button if space runs out.
 - Responsive behaviour: there are no breakpoints. The column narrows with the viewport and the text
   rewraps. Measured at 320, 390, 768 and 1440 wide: there is no horizontal scroll, and the whole
-  page, including the button and the count, sits on the first screen. The 1024×1024 card capture
-  shows the same layout.
+  page, including the button and the count, sits on the first screen. The 1024×1024 capture at
+  `public/cards/2.png` (served at `/cards/2.png`) shows the same layout.
 
 ## Elevation & Depth
 
@@ -82,7 +82,7 @@ One radius: `--radius-control` 0.5rem (8px), used on `.button`. Nothing else has
 
 ## Components
 
-### Primary button: `.button` (`src/styles.css:82-118`, used in `src/App.tsx:17`)
+### Primary button: `.button` (`src/styles.css:82-118`, used in `src/App.tsx:15`)
 
 - A native `<button type="button">` with a verb-first label ("Count a click").
 - At least 44px tall (`min-height: 2.75rem`), with padding `--space-2` / `--space-6`.
@@ -92,12 +92,19 @@ One radius: `--radius-control` 0.5rem (8px), used on `.button`. Nothing else has
   `prefers-reduced-motion: no-preference`.
 - Keyboard: Tab reaches it first; Enter and Space activate it (native behaviour).
 
-### Click count: `.counter-value` (`src/App.tsx:20`)
+### Click count: `.counter-value` (`src/App.tsx:18`)
 
 - A `<p role="status" aria-live="polite">`. It is present with "0 clicks" on first render, so later
   updates are announced politely.
 - Text comes from `formatClicks(count)` in `src/App.tsx`: "1 click" for one and "N clicks" otherwise.
   These are full strings, not fragments joined around the number.
+
+## Assets
+
+- `public/favicon.svg`: accent square favicon. `public/og.png`: the `og:image` share card, a real
+  1024×1024 capture of the first version of the page (it still shows the first paragraph text).
+- `public/cards/2.png`: a real 1024×1024 viewport capture of the current built page (device scale 1),
+  copied to `dist/cards/2.png` and served at `/cards/2.png`. It is not shown on the page.
 
 ## Do's and Don'ts
 

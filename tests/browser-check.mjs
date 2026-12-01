@@ -1,11 +1,13 @@
 import http from "node:http";
 import { readFile, mkdir } from "node:fs/promises";
-import { extname, join, normalize } from "node:path";
+import { dirname, extname, join, normalize } from "node:path";
 import { pathToFileURL } from "node:url";
 
 // Browser checks for the built export. Playwright is not a project dependency; install it
 // outside the repository and point PLAYWRIGHT_MODULE at its index.mjs (see README).
-// Usage: node tests/browser-check.mjs [--card]   (--card rewrites artifacts/card.png)
+// Usage: node tests/browser-check.mjs [--card[=path]]
+//   --card saves a 1024x1024 viewport capture of the built page, by default to public/cards/2.png
+//   (copied into dist/cards/2.png by the next `npm run build`).
 const { chromium } = await import(
   process.env.PLAYWRIGHT_MODULE ? pathToFileURL(process.env.PLAYWRIGHT_MODULE).href : "playwright"
 );
@@ -43,8 +45,10 @@ for (const width of [320, 390, 768, 1440]) {
     const b = document.querySelector("button").getBoundingClientRect();
     const h = document.querySelector("h1").getBoundingClientRect();
     const s = document.querySelector('[role="status"]').getBoundingClientRect();
-    return { sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, btnBottom: b.bottom, btnH: b.height, btnW: b.width, h1Top: h.top, statusBottom: s.bottom, vh: innerHeight, title: document.title };
+    const text = document.querySelector(".page-text").textContent;
+    return { text, sw: document.documentElement.scrollWidth, cw: document.documentElement.clientWidth, btnBottom: b.bottom, btnH: b.height, btnW: b.width, h1Top: h.top, statusBottom: s.bottom, vh: innerHeight, title: document.title };
   });
+  ok(`${width}: paragraph reads "This page has been changed once."`, m.text === "This page has been changed once.", JSON.stringify(m.text));
   ok(`${width}: no horizontal overflow`, m.sw <= m.cw, `scrollWidth=${m.sw} clientWidth=${m.cw}`);
   ok(`${width}: title, text, button and count on first screen`, m.h1Top >= 0 && m.statusBottom <= m.vh && m.btnBottom <= m.vh, `h1Top=${m.h1Top.toFixed(0)} statusBottom=${m.statusBottom.toFixed(0)} vh=${m.vh}`);
   ok(`${width}: button target >= 44px tall`, m.btnH >= 44, `${m.btnW.toFixed(0)}x${m.btnH.toFixed(0)}`);
@@ -83,12 +87,14 @@ for (const width of [320, 390, 768, 1440]) {
   await page.close();
 }
 
-if (process.argv.includes("--card")) {
+const cardArg = process.argv.find((a) => a === "--card" || a.startsWith("--card="));
+if (cardArg) {
+  const out = cardArg.includes("=") ? cardArg.slice("--card=".length) : "public/cards/2.png";
   const page = await browser.newPage({ viewport: { width: 1024, height: 1024 }, deviceScaleFactor: 1 });
   await page.goto(base, { waitUntil: "networkidle" });
-  await mkdir(join(root, "artifacts"), { recursive: true });
-  await page.screenshot({ path: join(root, "artifacts/card.png") });
-  console.log("card saved: artifacts/card.png (1024x1024 viewport capture of the built page)");
+  await mkdir(dirname(join(root, out)), { recursive: true });
+  await page.screenshot({ path: join(root, out) });
+  console.log(`card saved: ${out} (1024x1024 viewport capture of the built page)`);
   await page.close();
 }
 await browser.close();
