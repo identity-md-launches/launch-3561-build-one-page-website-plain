@@ -9,8 +9,10 @@ This is the worker's own report. It is not an independent certification.
   checks, so the relative asset URLs were exercised.
 - Assumptions: "plain page" means minimal styling. That gives system fonts, one neutral background
   and one accent colour for the single action. The title stays lowercase `hello` as written in the
-  brief. The paragraph is openly placeholder text. The share image `public/og.png` is a byte copy of
-  `artifacts/card.png`, which is a real capture of the built page.
+  brief. The paragraph is openly placeholder text. The share image `public/og.png` (copied to `dist/og.png`) is
+  an earlier real 1024×1024 capture of the built page. `artifacts/card.png` is a fresh capture of the
+  same export from this revision. It differs from `og.png` in 34,752 of 4,194,304 RGBA channel values
+  (about 0.8%, anti-aliasing at glyph and button edges). Content and layout are the same.
 - Variants: light theme only. There is no localisation and no routing.
 
 ## 2. Coverage (Better Interface, six domains)
@@ -46,7 +48,7 @@ No other findings. The design-critic probe reported no failures before or after 
 | `npm run build` | exit 0. `dist/index.html` 1.08 kB, `assets/index-*.css` 2.06 kB, `assets/index-*.js` 144.22 kB (46.37 kB gzip) |
 | `node tests/browser-check.mjs` (Playwright 1.x, Chromium headless shell) | 33/33 passed: no console, page or resource errors and no horizontal overflow at 320, 390, 768 and 1440. First-screen placement and 44px target at each width. 0 → 1 click → 5 clicks with the mouse at each width. Tab focus ring, Enter and Space (count 2), reduced motion and forced colors at 390. |
 | `node .imd/reads/skills/design-critic/scripts/taste.mjs --out test/scratch/taste` | exit 0, 16/16 passed (render, layout, targets, contrast, casing, tracking, eyebrows, type-sizes, type-faces, glyphs, slogans, repetition, copy-budget, chrome, motion, share). First screen at 390 confirmed on `shots/390.png`: title, paragraph, button and count are all visible. |
-| `artifacts/card.png` | A Playwright viewport screenshot of the built `dist/` at 1024×1024, device scale 1. PNG header verified as 1024×1024 and viewed. |
+| `node tests/browser-check.mjs --card` → `artifacts/card.png` | Revision re-run: 33/33 passed again, then the card was saved. It is a Playwright viewport screenshot of the built `dist/` at 1024×1024, device scale 1, committed at `artifacts/card.png` (image/png). `file` reports `PNG image data, 1024 x 1024, 8-bit/color RGB`. Viewed: title, paragraph, button and `0 clicks` are visible. `npm ci && npm run build` left `dist/` byte-identical. |
 
 Screenshots were viewed at 390 (focus state, forced colors, probe) and at 1024 (card). They were
 written to the scratch area, which is not submitted.

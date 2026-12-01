@@ -47,6 +47,7 @@ npm test           # vitest unit and interaction tests (jsdom)
 | `src/styles.css` | Design tokens and all styles (see `DESIGN.md`) |
 | `src/App.test.tsx` | Vitest tests for rendering and counting |
 | `public/favicon.svg`, `public/og.png` | Favicon, and the share image (a real 1024×1024 capture of the built page) |
+| `artifacts/card.png` | The requested deliverable: a real 1024×1024 PNG capture of the built page (`node tests/browser-check.mjs --card`) |
 | `tests/browser-check.mjs` | Headless Chromium checks against `dist/` (optional, needs Playwright) |
 | `dist/` | Committed production export |
 
